@@ -4,7 +4,7 @@ use syn::{
     parse_macro_input, punctuated::Punctuated, spanned::Spanned, AngleBracketedGenericArguments,
     AssocType, Expr, ExprLit, FnArg, GenericArgument, ItemFn, Lit, MetaNameValue, PatType, Path,
     PathArguments, ReturnType, Signature, Token, TraitBound, Type, TypeImplTrait, TypeParamBound,
-    TypePath, TypeReference,
+    TypePath, TypeReference, TypeSlice,
 };
 
 struct Attributes {
@@ -122,12 +122,14 @@ fn convert_bufread(ty: &Type) -> syn::Result<proc_macro2::TokenStream> {
         }
         Type::Path(TypePath { path, .. }) => {
             if let Some(item) = get_vec_item(path) {
+                // Vec<String>
                 if item.is_ident("String") {
                     return Ok(quote!(input
                         .lines()
                         .collect::<Result<Vec<_>, _>>()
                         .unwrap()));
                 }
+                // Vec<u8>
                 if item.is_ident("u8") {
                     return Ok(quote!(input
                         .bytes()
@@ -137,10 +139,22 @@ fn convert_bufread(ty: &Type) -> syn::Result<proc_macro2::TokenStream> {
             }
         }
         Type::Reference(TypeReference { elem, .. }) => match elem.as_ref() {
+            // &str
             Type::Path(TypePath { path, .. }) if path.is_ident("str") => {
                 return Ok(quote!(&{
                     let mut out = String::new();
                     input.read_to_string(&mut out).unwrap();
+                    out
+                }))
+            }
+            // &[u8]
+            Type::Slice(TypeSlice {
+                elem: Type::Path(TypePath { path, .. }),
+                ..
+            }) if path.is_ident("u8") => {
+                return Ok(quote!(&{
+                    let mut out = Vec::new();
+                    input.read_to_end(&mut out).unwrap();
                     out
                 }))
             }
@@ -150,7 +164,7 @@ fn convert_bufread(ty: &Type) -> syn::Result<proc_macro2::TokenStream> {
     }
     Err(syn::Error::new(
         ty.span(),
-        "Supported types are Vec<String>, Vec<u8>, impl Iterator<String>, impl Iterator<Item = u8> and BufRead",
+        "Supported types are &str, &[u8], Vec<String>, Vec<u8>, impl Iterator<String>, impl Iterator<Item = u8> and BufRead",
     ))
 }
 
