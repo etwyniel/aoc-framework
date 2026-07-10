@@ -82,6 +82,6 @@ mod tests {
         assert_eq!(Direction::EAST + 1, Direction::SOUTH);
         assert_eq!(Direction::SOUTH + 1, Direction::WEST);
         assert_eq!(Direction::WEST + 1, Direction::NORTH);
-        assert_eq!(Direction::NORTH+ 1, Direction::EAST);
+        assert_eq!(Direction::NORTH + 1, Direction::EAST);
     }
 }

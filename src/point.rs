@@ -1,6 +1,6 @@
 use std::{
     fmt::{Debug, Display},
-    ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign},
+    ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign},
 };
 
 use crate::direction::Direction;
@@ -129,6 +129,20 @@ impl<const N: usize> Neg for Point<N> {
 
     fn neg(self) -> Self::Output {
         self.copy_map(|comp| -comp)
+    }
+}
+
+impl<const N: usize> Div<isize> for Point<N> {
+    type Output = Self;
+
+    fn div(self, rhs: isize) -> Self::Output {
+        self.copy_map(|comp| comp / rhs)
+    }
+}
+
+impl<const N: usize> DivAssign<isize> for Point<N> {
+    fn div_assign(&mut self, rhs: isize) {
+        self.0.iter_mut().for_each(|comp| *comp /= rhs)
     }
 }
 

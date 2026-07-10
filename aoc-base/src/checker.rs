@@ -84,7 +84,7 @@ impl Checker {
         self
     }
 
-    pub fn run<D: Day>(&self) -> &Self {
+    pub fn run<D: Day>(&self, #[allow(unused)] day: D) -> &Self {
         self.run_part::<D, D::Part1>().run_part::<D, D::Part2>()
     }
 }
@@ -102,6 +102,8 @@ pub struct PartChecker<'a> {
     session_key: Option<&'a str>,
 }
 
+type Answers = (Option<String>, Vec<(OutputType, String)>);
+
 impl<'a> PartChecker<'a> {
     fn output_file(&self) -> PathBuf {
         self.c
@@ -115,12 +117,12 @@ impl<'a> PartChecker<'a> {
             .join(format!("{}-12-{}.in", self.y, self.d))
     }
 
-    fn get_saved_answers(&self) -> anyhow::Result<(Option<String>, Vec<(OutputType, String)>)> {
+    fn get_saved_answers(&self) -> anyhow::Result<Answers> {
         let f = BufReader::new(File::open(self.output_file())?);
         let mut correct = None;
         let incorrect = f
             .lines()
-            .filter_map(|ln| ln.ok())
+            .map_while(Result::ok)
             .filter_map(|ln| {
                 let ln = ln.strip_prefix(&self.p.to_string())?;
                 let (c, answer) = ln.trim_start().split_at_checked(1)?;
@@ -307,15 +309,15 @@ impl<'a> PartChecker<'a> {
             return Ok(ty.clone());
         }
 
-        if let Answer::Num(n) = &res {
-            if let Some((ty, _)) = incorrect.iter().find(|(ty, v)| {
+        if let Answer::Num(n) = &res
+            && let Some((ty, _)) = incorrect.iter().find(|(ty, v)| {
                 let Ok(v) = v.parse::<u64>() else {
                     return false;
                 };
                 ty == &OutputType::TooLow && *n < v || ty == &OutputType::TooHigh && *n > v
-            }) {
-                return Ok(ty.clone());
-            }
+            })
+        {
+            return Ok(ty.clone());
         }
 
         if let Some(correct) = correct {
@@ -357,12 +359,12 @@ impl<'a> PartChecker<'a> {
                 }) {
                     bail!("Conflicting answers:\n\t{n} is too low, but\n\t{lower} was too high")
                 }
-            } else if ty == OutputType::TooHigh {
-                if let Some((_, higher)) = incorrect.iter().find(|(ty, v)| {
+            } else if ty == OutputType::TooHigh
+                && let Some((_, higher)) = incorrect.iter().find(|(ty, v)| {
                     ty == &OutputType::TooLow && v.parse::<u64>().map(|v| v >= *n).unwrap_or(false)
-                }) {
-                    bail!("Conflicting answers:\n\t{n} is too high, but\n\t{higher} was too low")
-                }
+                })
+            {
+                bail!("Conflicting answers:\n\t{n} is too high, but\n\t{higher} was too low")
             }
         }
 
