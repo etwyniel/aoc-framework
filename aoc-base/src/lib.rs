@@ -138,31 +138,31 @@ pub enum OutputType {
 
 #[macro_export]
 macro_rules! impl_day {
-    ($ident:ident: $year:literal[$day:literal]) => {
+    ($ident:ident: $year:literal[$day:literal] $(,)?) => {
         impl_day!($ident::{(), ()}: $year[$day], None, None);
     };
-    ($ident:ident::$part1:ty: $year:literal[$day:literal]) => {
+    ($ident:ident::$part1:ty: $year:literal[$day:literal] $(,)?) => {
         impl_day!($ident::{$part1, ()}: $year[$day], None, None);
     };
-    ($ident:ident::{$part1:ty, $part2:ty}: $year:literal[$day:literal]) => {
+    ($ident:ident::{$part1:ty, $part2:ty}: $year:literal[$day:literal] $(,)?) => {
         impl_day!($ident::{$part1, $part2}: $year[$day], None, None);
     };
-    ($ident:ident: $year:literal[$day:literal], $example:literal) => {
+    ($ident:ident: $year:literal[$day:literal], $example:literal $(,)?) => {
         impl_day!($ident::{(), ()}: $year[$day], $example);
     };
-    ($ident:ident::$part1:ty: $year:literal[$day:literal], $example:literal) => {
+    ($ident:ident::$part1:ty: $year:literal[$day:literal], $example:literal $(,)?) => {
         impl_day!($ident::{$part1, ()}: $year[$day], Some($example), None);
     };
-    ($ident:ident::$part1:ty: $year:literal[$day:literal], $example:literal, $example2:literal) => {
+    ($ident:ident::$part1:ty: $year:literal[$day:literal], $example:literal, $example2:literal $(,)?) => {
         impl_day!($ident::{$part1, ()}: $year[$day], Some($example), Some($example2));
     };
-    ($ident:ident::{$part1:ty, $part2:ty}: $year:literal[$day:literal], $example:literal) => {
+    ($ident:ident::{$part1:ty, $part2:ty}: $year:literal[$day:literal], $example:literal $(,)?) => {
         impl_day!($ident::{$part1, $part2}: $year[$day], Some($example), None);
     };
-    ($ident:ident::{$part1:ty, $part2:ty}: $year:literal[$day:literal], $example:literal, $example2:literal) => {
+    ($ident:ident::{$part1:ty, $part2:ty}: $year:literal[$day:literal], $example:literal, $example2:literal $(,)?) => {
         impl_day!($ident::{$part1, $part2}: $year[$day], Some($example), Some($example2));
     };
-    ($ident:ident::{$part1:ty, $part2:ty}: $year:literal[$day:literal], $example:expr, $example2:expr) => {
+    ($ident:ident::{$part1:ty, $part2:ty}: $year:literal[$day:literal], $example:expr, $example2:expr $(,)?) => {
         impl $crate::Day for $ident {
             const YEAR: u16 = $year;
             const N: u8 = $day;
