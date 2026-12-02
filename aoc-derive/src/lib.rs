@@ -148,16 +148,16 @@ fn convert_bufread(ty: &Type) -> syn::Result<proc_macro2::TokenStream> {
                 }))
             }
             // &[u8]
-            Type::Slice(TypeSlice {
-                elem: Type::Path(TypePath { path, .. }),
-                ..
-            }) if path.is_ident("u8") => {
-                return Ok(quote!(&{
-                    let mut out = Vec::new();
-                    input.read_to_end(&mut out).unwrap();
-                    out
-                }))
-            }
+            Type::Slice(TypeSlice { elem, .. }) => match elem.as_ref() {
+                Type::Path(TypePath { path, .. }) if path.is_ident("u8") => {
+                    return Ok(quote!(&{
+                        let mut out = Vec::new();
+                        input.read_to_end(&mut out).unwrap();
+                        out
+                    }))
+                }
+                _ => (),
+            },
             _ => (),
         },
         _ => (),
