@@ -21,8 +21,6 @@ pub enum Answer {
 
 pub use Answer::*;
 
-use crate::checker::Checker;
-
 impl PartialEq for Answer {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
@@ -67,26 +65,6 @@ pub trait Day: Sized {
 
     type Part1: Part;
     type Part2: Part;
-
-    fn run(session_key: Option<&str>) {
-        let checker = Checker::new(session_key.map(str::to_owned), "").unwrap();
-        if Self::Part1::N != 0 {
-            checker.run_part::<Self, Self::Part1>();
-        } else {
-            eprintln!(
-                "\x1b[1;33mWRN\x1b[0m Day {} part 1 not implemented",
-                Self::N
-            );
-        }
-        if Self::Part2::N != 0 {
-            checker.run_part::<Self, Self::Part2>();
-        } else {
-            eprintln!(
-                "\x1b[1;33mWRN\x1b[0m Day {} part 2 not implemented",
-                Self::N
-            );
-        }
-    }
 }
 
 pub trait Part {
@@ -170,6 +148,12 @@ macro_rules! impl_day {
             const PART2_EXAMPLE: Option<&'static str> = $example2;
             type Part1 = $part1;
             type Part2 = $part2;
+        }
+        impl std::ops::Deref for $ident {
+            type Target = fn(&aoc_framework::Checker);
+            fn deref(&self) -> &Self::Target {
+                &(aoc_framework::Checker::run_day::<Self> as fn(&aoc_framework::Checker))
+            }
         }
     }
 }

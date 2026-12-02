@@ -87,6 +87,10 @@ impl Checker {
     pub fn run<D: Day>(&self, #[allow(unused)] day: D) -> &Self {
         self.run_part::<D, D::Part1>().run_part::<D, D::Part2>()
     }
+
+    pub fn run_day<D: Day>(&self) {
+        self.run_part::<D, D::Part1>().run_part::<D, D::Part2>();
+    }
 }
 
 pub struct PartChecker<'a> {
